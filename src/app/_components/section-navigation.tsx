@@ -58,11 +58,10 @@ const trackActiveSection = (
 
     return element ? [element] : [];
   });
-  let frame: number | null = null;
 
+  // Scroll events and ResizeObserver callbacks already arrive at most once per
+  // frame, just before the browser draws, so updates run directly.
   const updateActiveSection = () => {
-    frame = null;
-
     if (clickedSectionId.current) {
       onChange(clickedSectionId.current);
 
@@ -76,13 +75,9 @@ const trackActiveSection = (
     );
   };
 
-  const scheduleUpdate = () => {
-    frame ??= requestAnimationFrame(updateActiveSection);
-  };
-
   const forgetClickedSection = () => {
     clickedSectionId.current = null;
-    scheduleUpdate();
+    updateActiveSection();
   };
 
   const forgetClickedSectionOnScrollKey = (event: KeyboardEvent) => {
@@ -91,15 +86,15 @@ const trackActiveSection = (
     }
   };
 
-  scheduleUpdate();
-  root.addEventListener("scroll", scheduleUpdate, { passive: true });
+  updateActiveSection();
+  root.addEventListener("scroll", updateActiveSection, { passive: true });
   root.addEventListener("wheel", forgetClickedSection, { passive: true });
   root.addEventListener("touchstart", forgetClickedSection, { passive: true });
   window.addEventListener("keydown", forgetClickedSectionOnScrollKey);
 
   // Recheck after fonts, content or the scroll container change size.
   // Observing the container also covers window resizes.
-  const resizeObserver = new ResizeObserver(scheduleUpdate);
+  const resizeObserver = new ResizeObserver(updateActiveSection);
   resizeObserver.observe(root);
   const content = document.getElementById("container");
 
@@ -108,15 +103,11 @@ const trackActiveSection = (
   }
 
   return () => {
-    root.removeEventListener("scroll", scheduleUpdate);
+    root.removeEventListener("scroll", updateActiveSection);
     root.removeEventListener("wheel", forgetClickedSection);
     root.removeEventListener("touchstart", forgetClickedSection);
     window.removeEventListener("keydown", forgetClickedSectionOnScrollKey);
     resizeObserver.disconnect();
-
-    if (frame !== null) {
-      cancelAnimationFrame(frame);
-    }
   };
 };
 
