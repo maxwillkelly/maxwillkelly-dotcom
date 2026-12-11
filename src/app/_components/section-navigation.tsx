@@ -50,7 +50,7 @@ const findSectionAtReadingLine = (
  */
 const trackActiveSection = (
   root: HTMLElement,
-  selectedSectionId: RefObject<string | null>,
+  clickedSectionId: RefObject<string | null>,
   onChange: (id: string) => void,
 ) => {
   const elements = sections.flatMap(({ id }) => {
@@ -63,8 +63,8 @@ const trackActiveSection = (
   const updateActiveSection = () => {
     frame = null;
 
-    if (selectedSectionId.current) {
-      onChange(selectedSectionId.current);
+    if (clickedSectionId.current) {
+      onChange(clickedSectionId.current);
 
       return;
     }
@@ -80,22 +80,22 @@ const trackActiveSection = (
     frame ??= requestAnimationFrame(updateActiveSection);
   };
 
-  const releaseSelection = () => {
-    selectedSectionId.current = null;
+  const forgetClickedSection = () => {
+    clickedSectionId.current = null;
     scheduleUpdate();
   };
 
-  const releaseSelectionOnScrollKey = (event: KeyboardEvent) => {
+  const forgetClickedSectionOnScrollKey = (event: KeyboardEvent) => {
     if (scrollKeys.has(event.key)) {
-      releaseSelection();
+      forgetClickedSection();
     }
   };
 
   scheduleUpdate();
   root.addEventListener("scroll", scheduleUpdate, { passive: true });
-  root.addEventListener("wheel", releaseSelection, { passive: true });
-  root.addEventListener("touchstart", releaseSelection, { passive: true });
-  window.addEventListener("keydown", releaseSelectionOnScrollKey);
+  root.addEventListener("wheel", forgetClickedSection, { passive: true });
+  root.addEventListener("touchstart", forgetClickedSection, { passive: true });
+  window.addEventListener("keydown", forgetClickedSectionOnScrollKey);
 
   // Recheck after fonts, content or the scroll container change size.
   // Observing the container also covers window resizes.
@@ -109,9 +109,9 @@ const trackActiveSection = (
 
   return () => {
     root.removeEventListener("scroll", scheduleUpdate);
-    root.removeEventListener("wheel", releaseSelection);
-    root.removeEventListener("touchstart", releaseSelection);
-    window.removeEventListener("keydown", releaseSelectionOnScrollKey);
+    root.removeEventListener("wheel", forgetClickedSection);
+    root.removeEventListener("touchstart", forgetClickedSection);
+    window.removeEventListener("keydown", forgetClickedSectionOnScrollKey);
     resizeObserver.disconnect();
 
     if (frame !== null) {
@@ -124,8 +124,11 @@ export const SectionNavigation = () => {
   const pathname = usePathname();
   const isHomePage = pathname === "/";
 
+  // The section highlighted in the navigation.
   const [activeSectionId, setActiveSectionId] = useState("hero");
-  const selectedSectionId = useRef<string | null>(null);
+  // The section the visitor last clicked, if they haven't scrolled since. While
+  // set, it overrides the section worked out from the scroll position.
+  const clickedSectionId = useRef<string | null>(null);
 
   useEffect(() => {
     const root = document.getElementById("portfolio-scroll");
@@ -134,15 +137,15 @@ export const SectionNavigation = () => {
       return;
     }
 
-    return trackActiveSection(root, selectedSectionId, setActiveSectionId);
+    return trackActiveSection(root, clickedSectionId, setActiveSectionId);
   }, [isHomePage]);
 
   if (!isHomePage) {
     return null;
   }
 
-  const selectSection = (id: string) => {
-    selectedSectionId.current = id;
+  const handleSectionClick = (id: string) => {
+    clickedSectionId.current = id;
     setActiveSectionId(id);
   };
 
@@ -158,7 +161,7 @@ export const SectionNavigation = () => {
               id={id}
               label={label}
               isActive={id === activeSectionId}
-              onSelect={selectSection}
+              onSelect={handleSectionClick}
             />
           </li>
         ))}
