@@ -1,5 +1,6 @@
 "use client";
 
+import type { LucideIcon } from "lucide-react";
 import type { MouseEvent } from "react";
 
 const isModifiedClick = (event: MouseEvent) =>
@@ -8,6 +9,7 @@ const isModifiedClick = (event: MouseEvent) =>
 type SectionLinkProps = {
   id: string;
   label: string;
+  icon: LucideIcon;
   isActive: boolean;
   onSelect: (id: string) => void;
 };
@@ -15,6 +17,7 @@ type SectionLinkProps = {
 export const SectionLink = ({
   id,
   label,
+  icon: Icon,
   isActive,
   onSelect,
 }: SectionLinkProps) => (
@@ -27,14 +30,9 @@ export const SectionLink = ({
         onSelect(id);
       }
     }}
-    className="group flex min-h-11 items-center rounded-sm px-1 text-sm text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-[current=location]:font-semibold aria-[current=location]:text-accent motion-reduce:transition-none"
+    className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm text-muted transition-colors hover:bg-default hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-[current=location]:bg-accent-soft aria-[current=location]:font-semibold aria-[current=location]:text-accent motion-reduce:transition-none"
   >
-    <span className="section-navigation-item inline-flex origin-left items-center gap-4 motion-safe:transition-transform motion-safe:duration-240 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]">
-      <span
-        aria-hidden="true"
-        className="h-px w-10 shrink-0 rounded-full bg-muted transition-colors group-hover:bg-foreground group-aria-[current=location]:bg-accent motion-reduce:transition-none"
-      />
-      {label}
-    </span>
+    <Icon aria-hidden="true" className="size-4 shrink-0" />
+    {label}
   </a>
 );

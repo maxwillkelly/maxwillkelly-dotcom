@@ -1,18 +1,27 @@
 "use client";
 
+import {
+  BriefcaseBusiness,
+  FolderGit2,
+  GraduationCap,
+  House,
+  Mail,
+  Sparkles,
+  UserRound,
+} from "lucide-react";
 import { usePathname } from "next/navigation";
 import { type RefObject, useEffect, useRef, useState } from "react";
 
 import { SectionLink } from "./section-navigation/section-link";
 
 const sections = [
-  { id: "hero", label: "Introduction" },
-  { id: "about", label: "About" },
-  { id: "ai", label: "How I work" },
-  { id: "experience", label: "Experience" },
-  { id: "education", label: "Education" },
-  { id: "projects", label: "Projects" },
-  { id: "contact", label: "Contact" },
+  { id: "hero", label: "Introduction", icon: House },
+  { id: "about", label: "About", icon: UserRound },
+  { id: "ai", label: "How I work", icon: Sparkles },
+  { id: "experience", label: "Experience", icon: BriefcaseBusiness },
+  { id: "education", label: "Education", icon: GraduationCap },
+  { id: "projects", label: "Projects", icon: FolderGit2 },
+  { id: "contact", label: "Contact", icon: Mail },
 ];
 
 // Keys that scroll the page; pressing one hands control back to scroll tracking.
@@ -142,14 +151,15 @@ export const SectionNavigation = () => {
   return (
     <nav
       aria-label="Page sections"
-      className="section-navigation fixed top-1/2 left-4 z-20 hidden max-h-[calc(100dvh-3rem)] w-56 -translate-y-1/2 overflow-y-auto px-1 py-2 xl:block print:hidden"
+      className="fixed top-1/2 left-4 z-20 hidden max-h-[calc(100dvh-3rem)] w-56 -translate-y-1/2 overflow-y-auto p-2 xl:block print:hidden"
     >
-      <ol>
-        {sections.map(({ id, label }) => (
+      <ol className="flex flex-col gap-1">
+        {sections.map(({ id, label, icon }) => (
           <li key={id}>
             <SectionLink
               id={id}
               label={label}
+              icon={icon}
               isActive={id === highlightedSectionId}
               onSelect={handleSectionClick}
             />
