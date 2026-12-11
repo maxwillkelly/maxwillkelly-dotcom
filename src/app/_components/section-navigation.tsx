@@ -123,6 +123,7 @@ const trackActiveSection = (
 export const SectionNavigation = () => {
   const pathname = usePathname();
   const isHomePage = pathname === "/";
+
   const [activeSectionId, setActiveSectionId] = useState("hero");
   const selectedSectionId = useRef<string | null>(null);
 
