@@ -124,8 +124,7 @@ export const SectionNavigation = () => {
   const pathname = usePathname();
   const isHomePage = pathname === "/";
 
-  // The section highlighted in the navigation.
-  const [activeSectionId, setActiveSectionId] = useState("hero");
+  const [highlightedSectionId, setHighlightedSectionId] = useState("hero");
   // The section the visitor last clicked, if they haven't scrolled since. While
   // set, it overrides the section worked out from the scroll position.
   const clickedSectionId = useRef<string | null>(null);
@@ -137,7 +136,7 @@ export const SectionNavigation = () => {
       return;
     }
 
-    return trackActiveSection(root, clickedSectionId, setActiveSectionId);
+    return trackActiveSection(root, clickedSectionId, setHighlightedSectionId);
   }, [isHomePage]);
 
   if (!isHomePage) {
@@ -146,7 +145,7 @@ export const SectionNavigation = () => {
 
   const handleSectionClick = (id: string) => {
     clickedSectionId.current = id;
-    setActiveSectionId(id);
+    setHighlightedSectionId(id);
   };
 
   return (
@@ -160,7 +159,7 @@ export const SectionNavigation = () => {
             <SectionLink
               id={id}
               label={label}
-              isActive={id === activeSectionId}
+              isActive={id === highlightedSectionId}
               onSelect={handleSectionClick}
             />
           </li>
